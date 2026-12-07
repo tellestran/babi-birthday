@@ -1,0 +1,3 @@
+:root { --ink: #f2d94e; --green: #2f4a2c; }
+* { box-sizing: border-box; margin: 0; }
+html, body { height: 100%; background: var(--green); overflow: hidden; }

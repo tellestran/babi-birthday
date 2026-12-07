@@ -1,0 +1,106 @@
+/* Warm grey paper page with brown ink. Always fills the screen:
+   - phones / portrait: everything stacked down the full height
+   - desktop / landscape: a 16:10 composition centred on the paper (the paper fills the rest)
+   Arrives like the others: a stepped slide up. */
+.page {
+  position: fixed; inset: 0; z-index: 30;
+  background: #d6d4d1;
+  transform: translateY(100%);
+  transition: transform .9s steps(9);
+  --ink: #6b3a1f;
+}
+.page.shown { transform: translateY(0); }
+
+.sheet { position: absolute; inset: 0; overflow: hidden; container-type: size; background: #d6d4d1; color: var(--ink); }
+/* paper grain, re-rolled 8x a second */
+.sheet::after {
+  content: ""; position: absolute; inset: -10%; pointer-events: none; mix-blend-mode: multiply; opacity: .35;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .45 0 0 0 0 .42 0 0 0 0 .4 0 0 0 .8 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain .5s steps(1) infinite;
+}
+@keyframes grain {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-3%, 2%); }
+  40%  { transform: translate(2.5%, -3%); }
+  60%  { transform: translate(-2%, -1.5%); }
+  80%  { transform: translate(3%, 3%); }
+}
+
+/* PHONE / portrait: stage = the whole screen */
+.stage { position: absolute; inset: 0; container-type: inline-size; }
+
+.header { position: absolute; left: 6cqw; top: 4.5cqh; margin: 0; font-size: 3cqw; font-weight: 700; letter-spacing: .02em; white-space: pre; }
+.num { position: absolute; left: 8cqw; top: 11cqh; margin: 0; font-size: 6.2cqw; font-weight: 500; }
+
+.body {
+  position: absolute; left: 8cqw; top: 20cqh;
+  font-size: 5.9cqw; line-height: 1.16; font-weight: 500; letter-spacing: -.015em;
+}
+.body p { margin: 0; white-space: pre; }
+
+.quote {
+  position: absolute; left: 7cqw; top: 36cqh; width: 58cqw;
+  --p: -8;
+  -webkit-mask: linear-gradient(90deg, #000 calc(var(--p) * 1%), transparent calc(var(--p) * 1% + 8%));
+          mask: linear-gradient(90deg, #000 calc(var(--p) * 1%), transparent calc(var(--p) * 1% + 8%));
+}
+.quote img, .arrow img { width: 100%; display: block; }
+.boil { animation: boil .7s steps(1) infinite; }
+@keyframes boil {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  25%  { transform: translate(.5px, -.5px) rotate(.15deg); }
+  50%  { transform: translate(-.5px, .4px) rotate(-.1deg); }
+  75%  { transform: translate(.3px, .6px) rotate(.08deg); }
+}
+.arrow {
+  position: absolute; z-index: 2; left: 7cqw; top: 64cqh; width: 36cqw;
+  --p: -8;
+  -webkit-mask: linear-gradient(90deg, #000 calc(var(--p) * 1%), transparent calc(var(--p) * 1% + 8%));
+          mask: linear-gradient(90deg, #000 calc(var(--p) * 1%), transparent calc(var(--p) * 1% + 8%));
+}
+
+.photo {
+  position: absolute; right: 7cqw; top: 58cqh; margin: 0; overflow: hidden;
+  width: min(50cqw, 22.8cqh); aspect-ratio: 246 / 367;
+  box-shadow: 0 .8cqw 2.2cqw rgba(40, 25, 15, .35);
+  opacity: 0; animation: gate .9s steps(1) infinite;
+}
+.photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+@keyframes gate {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(.7px, -.5px); }
+  45%  { transform: translate(-.5px, .4px); }
+  70%  { transform: translate(.4px, .6px); }
+  85%  { transform: translate(-.7px, -.3px); }
+}
+
+.back, .next {
+  position: absolute; bottom: 14px; z-index: 5; cursor: pointer;
+  background: rgba(214, 212, 209, .85); border: 1px solid var(--ink); color: var(--ink);
+  font: 700 12px ui-monospace, "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase;
+  padding: 6px 12px; border-radius: 2px;
+}
+.back { left: 18px; }
+.back:hover, .next:hover { background: rgba(107, 58, 31, .12); }
+.next { right: 18px; }
+.next span { display: inline-block; animation: blink 1s steps(1) infinite; }
+@keyframes blink { 50% { visibility: hidden; } }
+
+/* DESKTOP / landscape: 16:10 composition, centred. Everything in cqw of the stage (height = 62.5cqw). */
+@media (min-aspect-ratio: 1/1) {
+  .stage {
+    inset: auto; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(100cqw, 160cqh); aspect-ratio: 16 / 10;
+  }
+  .header { left: 3.4cqw; top: 3.3cqw; font-size: 1cqw; }
+  .num { left: 9cqw; top: 10cqw; font-size: 2cqw; }
+  .body { left: 9cqw; top: 21cqw; font-size: 2.35cqw; line-height: 1.16; }
+  .quote { left: 10cqw; top: 33cqw; width: 20cqw; }
+  .arrow { left: 21.4cqw; top: 44cqw; width: 41cqw; }
+  .photo { right: 9cqw; top: 14cqw; width: 28cqw; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page { transition: none; }
+  .sheet::after, .photo, .boil { animation: none; }
+}

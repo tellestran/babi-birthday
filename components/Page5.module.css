@@ -1,0 +1,97 @@
+/* Cream page, burgundy ink. Always fills the screen (phone: portrait, desktop: landscape).
+   Arrives like the others: a stepped slide up. */
+.page {
+  position: fixed; inset: 0; z-index: 40;
+  background: #f7f3ec;
+  transform: translateY(100%);
+  transition: transform .9s steps(9);
+  --wine: #6b0a1f;
+}
+.page.shown { transform: translateY(0); }
+
+.sheet { position: absolute; inset: 0; overflow: hidden; container-type: size; background: #f7f3ec; color: var(--wine); }
+/* paper fibre, re-rolled 8x a second */
+.sheet::after {
+  content: ""; position: absolute; inset: -10%; pointer-events: none; mix-blend-mode: multiply; opacity: .22;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .4 0 0 0 0 .38 0 0 0 .8 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  animation: grain .5s steps(1) infinite;
+}
+@keyframes grain {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(-3%, 2%); }
+  40%  { transform: translate(2.5%, -3%); }
+  60%  { transform: translate(-2%, -1.5%); }
+  80%  { transform: translate(3%, 3%); }
+}
+
+/* lace-bow ropes along the top and bottom edge; the tile slowly crawls sideways in steps */
+.rope {
+  --h: min(8cqw, 8cqh);
+  position: absolute; left: 0; right: 0; height: var(--h);
+  --p: -6;
+  -webkit-mask: linear-gradient(90deg, #000 calc(var(--p) * 1%), transparent calc(var(--p) * 1% + 5%));
+          mask: linear-gradient(90deg, #000 calc(var(--p) * 1%), transparent calc(var(--p) * 1% + 5%));
+}
+.rope i {
+  position: absolute; inset: 0; display: block;
+  background: url("/assets/rope.png") repeat-x 0 50% / auto 100%;
+  animation: crawl 24s steps(48) infinite;
+}
+@keyframes crawl { to { background-position-x: calc(var(--h) * 12); } }
+.ropeTop { top: .8cqh; }
+.ropeBottom { bottom: .8cqh; }
+.ropeBottom i { transform: scaleY(-1); animation-direction: reverse; }
+
+/* composition: stamp with the handwriting tucked at its lower right */
+.comp { position: absolute; left: 50%; top: 48%; transform: translate(-50%, -50%); }
+.stampBox { position: relative; height: min(60cqh, 84cqw); aspect-ratio: 1050 / 1368; }
+.window {
+  position: absolute; overflow: hidden; background: #111;
+  left: 10%; right: 10%; top: 7.24%; bottom: 7.24%;
+}
+.window img { width: 100%; height: 100%; object-fit: cover; display: block; animation: gate .9s steps(1) infinite; }
+.stamp { position: absolute; inset: 0; width: 100%; height: 100%; display: block; filter: drop-shadow(0 .6cqw 1.2cqw rgba(60, 10, 20, .25)); }
+@keyframes gate {
+  0%   { transform: translate(0, 0); }
+  20%  { transform: translate(.8px, -.6px); }
+  45%  { transform: translate(-.6px, .5px); }
+  70%  { transform: translate(.5px, .7px); }
+  85%  { transform: translate(-.8px, -.4px); }
+}
+
+.words {
+  position: absolute; left: 58%; top: 100%; width: 64%; margin-top: 1.5cqh;
+  --p: -8;
+  -webkit-mask: linear-gradient(90deg, #000 calc(var(--p) * 1%), transparent calc(var(--p) * 1% + 8%));
+          mask: linear-gradient(90deg, #000 calc(var(--p) * 1%), transparent calc(var(--p) * 1% + 8%));
+}
+.words img { width: 100%; display: block; }
+.boil { animation: boil .7s steps(1) infinite; }
+@keyframes boil {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  25%  { transform: translate(.5px, -.5px) rotate(.15deg); }
+  50%  { transform: translate(-.5px, .4px) rotate(-.1deg); }
+  75%  { transform: translate(.3px, .6px) rotate(.08deg); }
+}
+
+.back {
+  position: absolute; left: 18px; bottom: 14px; z-index: 5; cursor: pointer;
+  background: rgba(247, 243, 236, .9); border: 1px solid var(--wine); color: var(--wine);
+  font: 700 12px ui-monospace, "Courier New", monospace; letter-spacing: .12em; text-transform: uppercase;
+  padding: 6px 12px; border-radius: 2px;
+}
+.back:hover { background: rgba(107, 10, 31, .1); }
+
+@media (min-aspect-ratio: 1/1) {
+  .rope { --h: min(4cqw, 8.5cqh); }
+  .comp { top: 43%; }
+  .stampBox { height: min(55cqh, 120cqw); }
+  .words { left: 62%; width: 62%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page { transition: none; }
+  .sheet::after, .rope i, .window img, .boil { animation: none; }
+}
+
+.next { position: absolute; right: 18px; bottom: 14px; z-index: 5; cursor: pointer; background: rgba(247,243,236,.9); border: 1px solid var(--wine); color: var(--wine); font: 700 12px ui-monospace,"Courier New",monospace; letter-spacing: .12em; text-transform: uppercase; padding: 6px 12px; border-radius: 2px; }

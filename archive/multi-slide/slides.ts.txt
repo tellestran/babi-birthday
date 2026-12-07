@@ -1,0 +1,106 @@
+export type Reveal = "top" | "left" | "right" | "bottom" | "circle";
+
+export type Slide = {
+  /** any photo works, it is turned black & white by the animation */
+  photo: string;
+  /** optional pre-made transparent handwriting PNG; otherwise `lines` is typeset in a handwriting font */
+  hand?: string;
+  lines: string[];
+  caption: string[];
+  /** how the photo is revealed */
+  reveal: Reveal;
+  /** handwriting sits left or right of the photo */
+  side: "left" | "right";
+  /** horizontal photo offset in vw */
+  fx: number;
+  /** background tint multiplier [r,g,b] for the 3D linen */
+  tint: [number, number, number];
+  /** postcard page: video on the front, handwritten note on the back, full-bleed still behind */
+  postcard?: { video: string; bg: string; note: string[] };
+};
+
+const PHOTO = "/assets/photo-bw.jpg"; // PLACEHOLDER: swap each slide for its own photo
+
+const cap = (n: number, line2 = "Portraits of my friends,", line3 = "from dusk of Aug to dawn to sep") => [
+  `${n}/8`,
+  line2,
+  line3,
+];
+
+// PLACEHOLDER texts for slides 2–8: replace with your own words.
+export const SLIDES: Slide[] = [
+  {
+    photo: PHOTO,
+    hand: "/assets/handwriting.png",
+    lines: ["Audacity. The Art of", "never losing faith in", "Womanhood"],
+    caption: ["1/8", "Portraits of my friends, from", "dusk of Aug to dawn to sep"],
+    reveal: "top",
+    side: "left",
+    fx: 0,
+    tint: [1, 1, 1],
+  },
+  {
+    photo: PHOTO,
+    postcard: { video: "/assets/postcard.mp4", bg: "/assets/bg2.jpg", note: ["For my bé iu", "I love"] },
+    lines: ["Tenderness. The Art of", "staying soft when", "the world is loud"],
+    caption: cap(2),
+    reveal: "left",
+    side: "right",
+    fx: -13,
+    tint: [0.88, 1.04, 1.0],
+  },
+  {
+    photo: PHOTO,
+    lines: ["Joy. The Art of", "making ordinary days", "feel like parties"],
+    caption: cap(3),
+    reveal: "circle",
+    side: "left",
+    fx: 12,
+    tint: [1.06, 1.0, 0.82],
+  },
+  {
+    photo: PHOTO,
+    lines: ["Courage. The Art of", "beginning again", "every single morning"],
+    caption: cap(4),
+    reveal: "bottom",
+    side: "right",
+    fx: -12,
+    tint: [0.86, 0.96, 1.08],
+  },
+  {
+    photo: PHOTO,
+    lines: ["Grace. The Art of", "holding a room", "without a word"],
+    caption: cap(5),
+    reveal: "right",
+    side: "left",
+    fx: 13,
+    tint: [1.0, 0.9, 0.96],
+  },
+  {
+    photo: PHOTO,
+    lines: ["Wonder. The Art of", "still asking why", "after all these years"],
+    caption: cap(6),
+    reveal: "top",
+    side: "right",
+    fx: -10,
+    tint: [0.94, 1.06, 0.9],
+  },
+  {
+    photo: PHOTO,
+    lines: ["Loyalty. The Art of", "showing up at dusk", "and staying till dawn"],
+    caption: cap(7),
+    reveal: "circle",
+    side: "left",
+    fx: 10,
+    tint: [1.06, 0.95, 0.84],
+  },
+  {
+    photo: PHOTO,
+    lines: ["Happy birthday.", "May you never lose", "faith in yourself"],
+    caption: cap(8, "Portraits of my friends,", "8/8 — the end, for now"),
+    reveal: "circle",
+    side: "right",
+    fx: 0,
+    tint: [1.02, 1.02, 0.9],
+  },
+];

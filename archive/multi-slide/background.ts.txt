@@ -1,0 +1,118 @@
+import * as THREE from "three";
+
+const VERT = /* glsl */ `
+  varying vec2 vUv;
+  void main() {
+    vUv = uv;
+    gl_Position = vec4(position.xy, 0.0, 1.0);
+  }
+`;
+
+const FRAG = /* glsl */ `
+  precision highp float;
+  uniform sampler2D uTex;
+  uniform float uTime, uAspect, uScroll, uRipple;
+  uniform vec2 uMouse;
+  uniform vec3 uTint;
+  varying vec2 vUv;
+
+  float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+
+  void main() {
+    vec2 uv = vUv;
+    vec2 p = (uv - 0.5) * vec2(uAspect, 1.0);
+
+    // slow cloth waves, speeding up a little with scroll
+    float w = sin(p.x * 3.0 + uTime * 0.6 + uScroll * 8.0) * 0.006
+            + sin(p.y * 4.0 - uTime * 0.5) * 0.006;
+
+    // ripple ring on every page change
+    float d = length(p);
+    float ring = exp(-pow((d - uRipple * 1.5) * 6.0, 2.0)) * (1.0 - uRipple) * 0.06;
+    vec2 dir = p / (d + 1e-4);
+
+    // cloth pushed away by the cursor
+    vec2 m = (uMouse - 0.5) * vec2(uAspect, 1.0);
+    vec2 push = (p - m) * exp(-dot(p - m, p - m) * 7.0) * 0.025;
+
+    vec2 tuv = uv + vec2(w, w * 0.7) + dir * ring + push;
+    tuv.y += uScroll * 0.35; // parallax drift
+
+    vec3 col = texture2D(uTex, tuv * vec2(uAspect / 0.8, 1.0) * 0.9).rgb * uTint;
+
+    // drifting soft light
+    vec2 lp = vec2(sin(uTime * 0.2) * 0.4, cos(uTime * 0.15) * 0.3);
+    col += vec3(1.0, 0.97, 0.8) * 0.13 * exp(-pow(length(p - lp) * 1.6, 2.0));
+    col += vec3(1.0, 0.97, 0.8) * ring * 3.0;
+
+    // vignette + film grain
+    col *= 1.0 - 0.35 * dot(p, p) * 0.7;
+    col += (hash(uv * vec2(uAspect, 1.0) * 900.0 + fract(uTime)) - 0.5) * 0.04;
+
+    gl_FragColor = vec4(col, 1.0);
+  }
+`;
+
+export function createBackground(canvas: HTMLCanvasElement, textureUrl: string) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: false, alpha: false });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+
+  const scene = new THREE.Scene();
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+  const texture = new THREE.TextureLoader().load(textureUrl);
+  texture.wrapS = texture.wrapT = THREE.RepeatWrapping;
+  texture.anisotropy = 4;
+
+  const uniforms = {
+    uTex: { value: texture },
+    uTime: { value: 0 },
+    uAspect: { value: 1 },
+    uScroll: { value: 0 },
+    uRipple: { value: 0 },
+    uMouse: { value: new THREE.Vector2(0.5, 0.5) },
+    uTint: { value: new THREE.Color(1, 1, 1) },
+  };
+
+  const material = new THREE.ShaderMaterial({ uniforms, vertexShader: VERT, fragmentShader: FRAG });
+  const geometry = new THREE.PlaneGeometry(2, 2);
+  scene.add(new THREE.Mesh(geometry, material));
+
+  const resize = () => {
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    renderer.setSize(w, h, false);
+    uniforms.uAspect.value = w / h;
+  };
+  resize();
+  window.addEventListener("resize", resize);
+
+  const target = new THREE.Vector2(0.5, 0.5);
+  const onMove = (e: PointerEvent) => {
+    target.set(e.clientX / window.innerWidth, 1 - e.clientY / window.innerHeight);
+  };
+  window.addEventListener("pointermove", onMove);
+
+  const clock = new THREE.Clock();
+  let raf = 0;
+  const loop = () => {
+    uniforms.uTime.value = clock.getElapsedTime();
+    uniforms.uMouse.value.lerp(target, 0.06);
+    renderer.render(scene, camera);
+    raf = requestAnimationFrame(loop);
+  };
+  loop();
+
+  return {
+    uniforms,
+    dispose() {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("pointermove", onMove);
+      geometry.dispose();
+      material.dispose();
+      texture.dispose();
+      renderer.dispose();
+    },
+  };
+}

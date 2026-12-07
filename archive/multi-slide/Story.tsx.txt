@@ -1,0 +1,268 @@
+"use client";
+
+import { useEffect, useRef } from "react";
+import { Caveat, Cormorant_Garamond } from "next/font/google";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { createBackground } from "@/lib/background";
+import { SLIDES, type Reveal } from "@/data/slides";
+import styles from "./Story.module.css";
+
+const handFont = Caveat({ subsets: ["latin", "latin-ext"], weight: ["500"] });
+const serifFont = Cormorant_Garamond({ subsets: ["latin"], weight: ["500"] });
+
+// [hidden, shown]
+const CLIP: Record<Reveal, [string, string]> = {
+  top: ["inset(0% 0% 100% 0%)", "inset(0% 0% 0% 0%)"],
+  bottom: ["inset(100% 0% 0% 0%)", "inset(0% 0% 0% 0%)"],
+  left: ["inset(0% 100% 0% 0%)", "inset(0% 0% 0% 0%)"],
+  right: ["inset(0% 0% 0% 100%)", "inset(0% 0% 0% 0%)"],
+  circle: ["circle(0% at 50% 50%)", "circle(80% at 50% 50%)"],
+};
+
+const GRAY = "grayscale(1) contrast(1.05)";
+const part = (el: Element, name: string) => el.querySelector<HTMLElement>(`[data-part=${name}]`)!;
+const maybe = (el: Element, name: string) => el.querySelector<HTMLElement>(`[data-part=${name}]`);
+
+function slideIn(el: HTMLElement, reveal: Reveal) {
+  const bgPic = maybe(el, "bg");
+  const tl = gsap.timeline();
+  if (bgPic) tl.to(bgPic, { opacity: 1, duration: 1.6, ease: "power1.out" }, 0);
+  return tl
+    .to(part(el, "frame"), { opacity: 1, clipPath: CLIP[reveal][1], duration: 1.4, ease: "power3.out" }, 0)
+    .to(part(el, "img"), { filter: `${GRAY} blur(0px)`, scale: 1.02, duration: 2, ease: "power2.out" }, 0)
+    .set(part(el, "write"), { opacity: 1 }, 0.9)
+    .to(part(el, "write"), { "--p": 100, duration: 1.8, ease: "power2.inOut" }, 0.9)
+    .to(part(el, "caption"), { opacity: 0.95, y: 0, duration: 1, ease: "power2.out" }, 1.8);
+}
+const IN_DURATION = 2.8;
+
+function slideOut(el: HTMLElement) {
+  const bgPic = maybe(el, "bg");
+  return gsap
+    .timeline()
+    .to([part(el, "frame"), part(el, "write"), part(el, "caption"), ...(bgPic ? [bgPic] : [])], { opacity: 0, duration: 0.6, ease: "power2.in" }, 0)
+    .to(part(el, "img"), { scale: 1.1, filter: `${GRAY} blur(8px)`, duration: 0.6, ease: "power2.in" }, 0);
+}
+
+export default function Story() {
+  const root = useRef<HTMLDivElement>(null);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const replayFn = useRef<() => void>(() => {});
+
+  useEffect(() => {
+    gsap.registerPlugin(ScrollTrigger);
+    const html = document.documentElement;
+    history.scrollRestoration = "manual";
+    window.scrollTo(0, 0);
+    html.style.overflow = "hidden"; // locked while the intro plays
+
+    const bg = createBackground(canvas.current!, "/assets/bg.jpg");
+
+    const ctx = gsap.context(() => {
+      const slides = gsap.utils.toArray<HTMLElement>("[data-slide]");
+      const hint = root.current!.querySelector<HTMLElement>("[data-hint]")!;
+      const spacer = root.current!.querySelector<HTMLElement>("[data-spacer]")!;
+
+      // initial (hidden) state of every page
+      slides.forEach((el, i) => {
+        const s = SLIDES[i];
+        gsap.set(part(el, "frame"), { opacity: 0, clipPath: CLIP[s.reveal][0] });
+        gsap.set(part(el, "img"), { filter: `${GRAY} blur(14px)`, scale: 1.12 });
+        gsap.set(part(el, "write"), { opacity: 0, "--p": -15 });
+        gsap.set(part(el, "caption"), { opacity: 0, y: 8 });
+        const bgPic = maybe(el, "bg");
+        if (bgPic) gsap.set(bgPic, { opacity: 0 });
+        if (s.postcard) return; // handwriting must stay on the postcard's lines: no sway
+        // endless gentle sway of the handwriting
+        gsap.fromTo(
+          part(el, "sway"),
+          { rotation: -1.6, x: -4, y: 2, transformOrigin: "20% 80%" },
+          { rotation: 1.8, x: 6, y: -2, duration: 3.2 + (i % 3) * 0.4, ease: "sine.inOut", yoyo: true, repeat: -1 }
+        );
+      });
+
+      // intro: background first, then photo, then handwriting
+      const intro = gsap
+        .timeline({
+          onComplete: () => {
+            html.style.overflow = "";
+            gsap.to(hint, { opacity: 0.85, duration: 1 });
+          },
+        })
+        .to(canvas.current!, { opacity: 1, duration: 2.4, ease: "power1.out" }, 0)
+        .add(slideIn(slides[0], SLIDES[0].reveal), 2.4);
+
+      // the story: one scrubbed, snapping timeline across all pages
+      let hintHidden = false;
+      const stops: number[] = []; // scroll progress of each page, filled in below
+      const story = gsap.timeline({
+        scrollTrigger: {
+          trigger: spacer,
+          start: "top top",
+          end: "bottom bottom",
+          scrub: 1,
+          // page-like snapping: scrolling forward lands on the next page, backward on the previous one
+          snap: {
+            snapTo: (value: number, self?: ScrollTrigger) => {
+              const dir = self?.direction ?? 0;
+              if (dir > 0) return stops.find((s) => s > value - 0.002) ?? stops[stops.length - 1];
+              if (dir < 0) return [...stops].reverse().find((s) => s < value + 0.002) ?? stops[0];
+              return gsap.utils.snap(stops, value);
+            },
+            duration: { min: 0.3, max: 0.9 },
+            delay: 0.12,
+            ease: "power1.inOut",
+          },
+          onUpdate: (self) => {
+            bg.uniforms.uScroll.value = self.progress;
+            if (!hintHidden && self.progress > 0.005) {
+              hintHidden = true;
+              gsap.to(hint, { opacity: 0, duration: 0.4 });
+            }
+          },
+        },
+      });
+
+      story.addLabel("hold0", 0);
+      let t = 0.5;
+      for (let i = 1; i < slides.length; i++) {
+        const [r, g, b] = SLIDES[i].tint;
+        story
+          .add(slideOut(slides[i - 1]), t)
+          .fromTo(bg.uniforms.uRipple, { value: 0 }, { value: 1, duration: 1.6, ease: "power1.out" }, t + 0.1)
+          .to(bg.uniforms.uTint.value, { r, g, b, duration: 2, ease: "none" }, t)
+          .add(slideIn(slides[i], SLIDES[i].reveal), t + 0.4)
+          .addLabel(`hold${i}`, t + 0.4 + IN_DURATION);
+        t += 0.4 + IN_DURATION + 1.2;
+      }
+      story.to({}, { duration: 0.01 }, t); // end padding
+      for (let i = 0; i < slides.length; i++) stops.push(story.labels[`hold${i}`] / story.duration());
+
+      replayFn.current = () => {
+        window.scrollTo(0, 0);
+        html.style.overflow = "hidden";
+        gsap.set(hint, { opacity: 0 });
+        hintHidden = false;
+        intro.restart();
+      };
+    }, root);
+
+    return () => {
+      ctx.revert();
+      bg.dispose();
+      html.style.overflow = "";
+    };
+  }, []);
+
+  return (
+    <div ref={root}>
+      <canvas ref={canvas} className={styles.canvas} />
+
+      <div className={styles.stage}>
+        {SLIDES.map((s, i) => (
+          <section
+            key={i}
+            data-slide
+            data-side={s.side}
+            className={styles.slide}
+            style={{ "--fx": `${s.fx}vw` } as React.CSSProperties}
+          >
+            {s.postcard ? (
+              <>
+                <div data-part="bg" className={styles.bgPic}>
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img src={s.postcard.bg} alt="" />
+                </div>
+                <div className={styles.postPos}>
+                  <div data-part="frame" className={styles.postStack}>
+                    <div className={`${styles.card} ${styles.cardFront}`}>
+                      <video
+                        data-part="img"
+                        src={s.postcard.video}
+                        autoPlay
+                        muted
+                        loop
+                        playsInline
+                        preload="auto"
+                        aria-label="Video"
+                      />
+                    </div>
+                    <div className={`${styles.card} ${styles.cardBack}`}>
+                      <p className={`${serifFont.className} ${styles.pcTitle}`}>
+                        Post<span>Card</span>
+                      </p>
+                      <p className={styles.pcSub}>This space for writing messages.</p>
+                      <i className={styles.pcDivider} />
+                      <div className={styles.pcStamp}>
+                        <span>Place</span>
+                        <span>Stamp</span>
+                        <span>Here</span>
+                      </div>
+                      {[0, 1, 2, 3].map((n) => (
+                        <i key={n} className={styles.pcLine} style={{ top: `${48 + n * 10.2}%` }} />
+                      ))}
+                      <div data-part="write" className={styles.write}>
+                        {s.postcard.note.map((l, n) => (
+                          <span
+                            key={l}
+                            className={`${handFont.className} ${styles.pcNote}`}
+                            style={{ top: `${48 + n * 10.2}%` }}
+                          >
+                            {l}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className={styles.framePos}>
+                  <figure data-part="frame" className={styles.frame}>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img data-part="img" src={s.photo} alt={`Portrait ${i + 1} of 8`} />
+                  </figure>
+                </div>
+
+                <div className={styles.writePos}>
+                  <div data-part="sway">
+                    <div data-part="write" className={styles.write}>
+                      {s.hand ? (
+                        // eslint-disable-next-line @next/next/no-img-element
+                        <img src={s.hand} alt={s.lines.join(" ")} />
+                      ) : (
+                        <p className={`${handFont.className} ${styles.text}`}>
+                          {s.lines.map((l) => (
+                            <span key={l}>{l}</span>
+                          ))}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
+
+            <p data-part="caption" className={styles.caption}>
+              {s.caption.map((l, k) => (
+                <span key={k}>{l}</span>
+              ))}
+            </p>
+          </section>
+        ))}
+
+        <p data-hint className={styles.hint}>
+          scroll ↓
+        </p>
+        <button className={styles.replay} type="button" onClick={() => replayFn.current()}>
+          ↻ replay
+        </button>
+      </div>
+
+      {/* scroll distance for the story */}
+      <div data-spacer style={{ height: `${(SLIDES.length - 1) * 260 + 100}vh` }} />
+    </div>
+  );
+}
