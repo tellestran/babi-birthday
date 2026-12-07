@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { DM_Sans } from "next/font/google";
+import { DM_Sans } from "@/lib/fonts";
 import gsap from "gsap";
 import styles from "./Page3.module.css";
 
-const sans = DM_Sans({ subsets: ["latin"], weight: ["500", "700"] });
+const sans = DM_Sans;
 
 const LETTER_ALT =
   "Dear Babi, thank you for teaching me that gentle is a kind of strength and that happiness is something we build together. Thank you for showing me the power of two and what it means to come home. Thank you for your patience and for staying when the days got tough. Thank you for being kind, honest, and for teaching me HOPE. Thank you for inviting me to walk beside you. This is our story. Happy birthday. This is our year.";

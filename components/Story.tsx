@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Courier_Prime } from "next/font/google";
+import { Courier_Prime } from "@/lib/fonts";
 import gsap from "gsap";
 import { createBackground } from "@/lib/background";
 import styles from "./Story.module.css";
 
-const typewriter = Courier_Prime({ subsets: ["latin"], weight: ["400", "700"] });
+const typewriter = Courier_Prime;
 
 const PHOTO = "/assets/trio.jpg";
 const HAND = "/assets/handwriting.png";

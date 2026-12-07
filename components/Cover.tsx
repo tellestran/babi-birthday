@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Cormorant_Garamond } from "next/font/google";
+import { Cormorant_Garamond } from "@/lib/fonts";
 import gsap from "gsap";
 import styles from "./Cover.module.css";
 
-const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["500"] });
+const serif = Cormorant_Garamond;
 
 // The handwritten note (public/assets/note.png, 1184x1075) is revealed one line at a time.
 // Boundaries between the 7 handwritten lines, as fractions of the image height.

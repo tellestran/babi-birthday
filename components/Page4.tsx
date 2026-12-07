@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Inter_Tight } from "next/font/google";
+import { Inter_Tight } from "@/lib/fonts";
 import gsap from "gsap";
 import styles from "./Page4.module.css";
 
-const grotesk = Inter_Tight({ subsets: ["latin"], weight: ["500", "700"] });
+const grotesk = Inter_Tight;
 
 const HEADER = "FOR BABI · A BIRTHDAY NOTE";
 const NUMBER = "(04)";

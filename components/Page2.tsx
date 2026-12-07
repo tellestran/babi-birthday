@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Playwrite_VN, DM_Sans } from "next/font/google";
+import { Playwrite_VN, DM_Sans } from "@/lib/fonts";
 import gsap from "gsap";
 import styles from "./Page2.module.css";
 
-const scrawl = Playwrite_VN({ weight: "400" });
-const sans = DM_Sans({ subsets: ["latin"], weight: ["400"] });
+const scrawl = Playwrite_VN;
+const sans = DM_Sans;
 
 // Paragraphs of the page. Edit freely: layout stays justified like the reference.
 const PETALS = Array.from({ length: 22 }, (_, i) => ({

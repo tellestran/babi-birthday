@@ -1,13 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Caveat, Cormorant_Garamond, Courier_Prime } from "next/font/google";
+import { Caveat, Cormorant_Garamond, Courier_Prime } from "@/lib/fonts";
 import gsap from "gsap";
 import styles from "./Postcard.module.css";
 
-const hand = Caveat({ subsets: ["latin", "latin-ext"], weight: ["500"] });
-const serif = Cormorant_Garamond({ subsets: ["latin"], weight: ["500"] });
-const typewriter = Courier_Prime({ subsets: ["latin"], weight: ["400", "700"] });
+const hand = Caveat;
+const serif = Cormorant_Garamond;
+const typewriter = Courier_Prime;
 
 const VIDEO = "/assets/postcard.mp4"; // IMG_0293.MOV, B&W, cropped 3:2
 const BG = "/assets/bg2.jpg"; // frame of IMG_0293.MOV, B&W

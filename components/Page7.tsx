@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Courier_Prime, Playwrite_VN } from "next/font/google";
+import { Courier_Prime, Playwrite_VN } from "@/lib/fonts";
 import gsap from "gsap";
 import styles from "./Page7.module.css";
 
-const mono = Courier_Prime({ subsets: ["latin"], weight: ["400", "700"] });
-const script = Playwrite_VN({ weight: "400" });
+const mono = Courier_Prime;
+const script = Playwrite_VN;
 
 const TITLE = "behind the photo";
 const LINES = ["ONE CARD WAS NOT ENOUGH.", "SO HERE IS THE WHOLE STORY."];
