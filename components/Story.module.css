@@ -101,8 +101,8 @@
 
 @media (max-width: 600px) {
   .framePos { width: 56vw; transform: translate(-50%, -58%); }
-  .writePos { width: 74vw; transform: translate(-72%, 52%); }
-  .caption { right: 7vw; bottom: 5vh; }
+  .writePos { width: 64vw; min-width: 0; transform: translate(-73%, 52%); }
+  .caption { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -26,3 +26,4 @@ export const Inter_Tight = localFont({
   display: "swap",
 });
 export const Caveat = localFont({ src: "./fonts/caveat-latin-500-normal.woff2", weight: "500", display: "swap" });
+export const Dancing_Script = localFont({ src: "./fonts/dancing-script-latin-600-normal.woff2", weight: "600", display: "swap" });

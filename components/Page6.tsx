@@ -1,12 +1,12 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Courier_Prime, Playwrite_VN } from "@/lib/fonts";
+import { Courier_Prime, Dancing_Script } from "@/lib/fonts";
 import gsap from "gsap";
 import styles from "./Page6.module.css";
 
 const mono = Courier_Prime;
-const script = Playwrite_VN;
+const script = Dancing_Script;
 
 const TAG = "Notes from\na wanderer\nto a wanderer.";
 const BODY =
@@ -35,7 +35,7 @@ export default function Page6({ shown, active, onBack, onNext }: Props) {
       const chars = gsap.utils.toArray<HTMLElement>("[data-char]");
       gsap.set(q("tag"), { opacity: 0, y: -30 });
       gsap.set(q("main"), { opacity: 0, clipPath: "inset(0% 0% 100% 0%)" });
-      gsap.set(q("mainimg"), { filter: "brightness(2.6) contrast(.3)" });
+      gsap.set(q("mainimg"), { filter: "brightness(2.6) contrast(.3) saturate(0)" });
       gsap.set(q("title"), { opacity: 0, "--p": -10 });
       gsap.set(pins, { opacity: 0, scale: 1.35 });
       gsap.set(q("dots"), { opacity: 0 });
@@ -46,7 +46,7 @@ export default function Page6({ shown, active, onBack, onNext }: Props) {
       const tl = gsap.timeline({ paused: true });
       tl.to(q("tag"), { opacity: 1, y: 0, duration: 0.6, ease: "steps(5)" }, 0.9)
         .to(q("main"), { opacity: 1, clipPath: "inset(0% 0% 0% 0%)", duration: 1.4, ease: "steps(12)" }, 1.4)
-        .to(q("mainimg"), { filter: "brightness(1) contrast(1)", duration: 2.4, ease: "steps(10)" }, 1.4)
+        .to(q("mainimg"), { filter: "brightness(1) contrast(1) saturate(1)", duration: 2.4, ease: "steps(10)" }, 1.4)
         .set(q("title"), { opacity: 1 }, 3.0)
         .to(q("title"), { "--p": 110, duration: 1.8, ease: "steps(18)" }, 3.0);
       pins.forEach((p, i) => tl.set(p, { opacity: 1 }, 3.4 + i * 0.5).to(p, { scale: 1, duration: 0.35, ease: "steps(3)" }, 3.4 + i * 0.5));
@@ -76,7 +76,7 @@ export default function Page6({ shown, active, onBack, onNext }: Props) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img data-part="mainimg" src="/assets/p6-main.jpg" alt="A girl in a plaid headscarf resting her head, eyes closed, in a dark forest" />
           </div>
-          <h2 data-part="title" className={`${script.className} ${styles.title}`}>Be the wanderer you are</h2>
+          <h2 data-part="title" className={`${script.className} ${styles.title}`}>Lùng Cúng 11/2026</h2>
           {PINS.map((p) => (
             <figure key={p.k} data-pin className={styles.pin} style={{ left: `${p.l}%`, top: `${p.t}%`, width: `${p.w}%`, rotate: `${p.r}deg` }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}

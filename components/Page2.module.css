@@ -15,7 +15,7 @@
 .sheet {
   position: absolute; inset: 0; overflow: hidden;
   container-type: size;
-  display: grid; grid-template-rows: 30% 1fr; grid-template-columns: 100%;
+  display: grid; grid-template-rows: 36% 1fr; grid-template-columns: 100%;
   background: var(--paper); color: var(--violet);
 }
 /* paper fibre */
@@ -26,7 +26,7 @@
 
 .banner { position: relative; min-height: 0; overflow: hidden; background: var(--violet); }
 .banner img {
-  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block;
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 53%; display: block;
   animation: gate .9s steps(1) infinite;
 }
 .banner::after { /* grain re-rolled 8x per second */
