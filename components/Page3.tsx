@@ -8,7 +8,7 @@ import styles from "./Page3.module.css";
 const sans = DM_Sans;
 
 const LETTER_ALT =
-  "Dear Babi, thank you for teaching me that gentle is a kind of strength and that happiness is something we build together. Thank you for showing me the power of two and what it means to come home. Thank you for your patience and for staying when the days got tough. Thank you for being kind, honest, and for teaching me HOPE. Thank you for inviting me to walk beside you. This is our story. Happy birthday. This is our year.";
+  "Nói chung là, mọi thứ xảy ra, anh không nghĩ là một sự tình cờ. Anh chỉ hay trêu rằng em chả yêu anh, nhưng anh thật sự biết em cũng cố gắng vì mối quan hệ của mình. Anh không muốn làm em buồn, không muốn làm em chán, không muốn bất kỳ cảm xúc tiêu cực nào xảy đến với em cả. Lỡ mà nó có xảy ra, thì nhớ cho anh biết nhé. Đừng giấu anh, đừng phải tự gồng gánh gì cả. Đừng có vừa khóc vừa cười hì hì, trông cutie đấy nhưng mà anh hiểu, chả vui tí nào.";
 
 type Props = { shown: boolean; active: boolean; onBack: () => void; onNext: () => void };
 

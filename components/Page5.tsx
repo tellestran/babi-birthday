@@ -19,6 +19,8 @@ export default function Page5({ shown, active, onBack, onNext }: Props) {
       gsap.set(q("stamp"), { opacity: 0, scale: 1.18 });
       gsap.set(q("photo"), { opacity: 0, filter: "brightness(2.8) contrast(0.3) saturate(0)" });
       gsap.set(q("words"), { opacity: 0, "--p": -8 });
+      gsap.set(q("note"), { opacity: 0, scale: 1.25 });
+      gsap.set(q("noteink"), { "--p": -8 });
       gsap.set(q("back"), { opacity: 0 });
       gsap.set(q("next"), { opacity: 0 });
 
@@ -38,6 +40,10 @@ export default function Page5({ shown, active, onBack, onNext }: Props) {
         // handwriting is inked last
         .set(q("words"), { opacity: 1 }, 5.0)
         .to(q("words"), { "--p": 108, duration: 2.4, ease: "steps(22)" }, 5.0)
+        // the paper note is thumped onto the corner of the stamp, then the handwriting is inked
+        .set(q("note"), { opacity: 1 }, 3.4)
+        .to(q("note"), { scale: 1, duration: 0.5, ease: "steps(4)" }, 3.4)
+        .to(q("noteink"), { "--p": 108, duration: 2.2, ease: "steps(20)" }, 4.0)
         .to([q("back"), q("next")], { opacity: 0.95, duration: 0.5, ease: "steps(3)" }, ">0.2");
     }, root);
     return () => ctx.revert();
@@ -76,6 +82,13 @@ export default function Page5({ shown, active, onBack, onNext }: Props) {
             </div>
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img data-part="stamp" className={styles.stamp} src="/assets/stamp.png" alt="" aria-hidden="true" />
+          </div>
+
+          <div data-part="note" className={styles.note}>
+            <div data-part="noteink" className={styles.noteInk}>
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img src="/assets/note2.png" alt="Chiếc 2nd date cũng gọi là định mệnh phết, em nhể!!!" />
+            </div>
           </div>
 
           <div data-part="words" className={styles.words}>

@@ -17,14 +17,16 @@ const PETALS = Array.from({ length: 22 }, (_, i) => ({
   dx: ((i * 29) % 40) - 20,
   c: i % 3,
 }));
-const OPENER = ["Hiiii", ":p"];
+const OPENER = ["Hiiii", "Em beeeeeeeeeeé"];
 const PARAGRAPHS = [
-  "My name is Maria, but most people here know me as My Self",
-  "I have doodled everything I see for as long as I can remember, but I only realized I was making art during the seclusion of the pandemic, when I found myself drawing and painting every day. That was when I created this Instagram. For months I had 50 followers whom I celebrated as if they were 50 million. It was also when I received my first commission, from a friend, in 2020.",
-  "Today, years later and after so many beautiful things lived and learned, I understand that I was born to do what I do. It is what moves and nourishes me. I cannot see myself in this world as anything but an artist.",
-  "Above all, I understood that what I do has so much value only because of who sees it. By sharing their stories and affections with me, you let me share with you all my art: my self.",
+  "Anh phải nói thật là, từ câu rait bage căng như dây đàn đến tận bây giờ, anh nghĩ gọi là kỳ công cũng không quá",
+  "Tại vì kiểu, anh làm sao mà ngờ được con vợ thích chan anh hôm nào bây giờ lại side by side cùng anh suốt 4 tháng qua thế này",
+  'Nhưng mà nói thế thôi, để mà bảo là anh có hối hận gì ở một mối quan hệ này không, thì anh 100% không cần suy nghĩ : CÓ',
+  "Rất hối hận, hối hận vì sao anh không vụt lấy em sớm hơn, để đến tận hơn 4 năm (và 30 phút đi muộn =)))) anh mới bế em về thế này",
+  "Mà chắc gì tôi mà gặp được chị chắc gì chị đã chốt tôi, bận hú hí chục thằng thế cơ mà. ",
+  "NHƯNG MÀ VẪN RẤT YÊU EM, À KHÔNG CÓ NHƯNG, CÓ BAO GIỜ KHÔNG YÊU ĐÂU",
 ];
-const SIGNATURE = "@my.self";
+const SIGNATURE = "";
 
 type Props = { shown: boolean; active: boolean; onBack: () => void; onNext: () => void };
 

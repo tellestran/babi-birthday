@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import "./typewriter.css";
 
 export const metadata: Metadata = {
   title: "Audacity — Portraits of my friends",

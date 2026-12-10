@@ -1,13 +1,8 @@
 // Self-hosted fonts (from @fontsource): the build never needs to reach Google Fonts.
 import localFont from "next/font/local";
 
-export const Courier_Prime = localFont({
-  src: [
-    { path: "./fonts/courier-prime-latin-400-normal.woff2", weight: "400" },
-    { path: "./fonts/courier-prime-latin-700-normal.woff2", weight: "700" },
-  ],
-  display: "swap",
-});
+// Typewriter look with full Vietnamese support: @font-face lives in app/typewriter.css
+export const Courier_Prime = { className: "font-typewriter" };
 export const Playwrite_VN = localFont({ src: "./fonts/playwrite-vn-latin-400-normal.woff2", weight: "400", display: "swap" });
 export const DM_Sans = localFont({
   src: [

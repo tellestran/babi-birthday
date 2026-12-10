@@ -95,3 +95,10 @@
 }
 
 .next { position: absolute; right: 18px; bottom: 14px; z-index: 5; cursor: pointer; background: rgba(247,243,236,.9); border: 1px solid var(--wine); color: var(--wine); font: 700 12px ui-monospace,"Courier New",monospace; letter-spacing: .12em; text-transform: uppercase; padding: 6px 12px; border-radius: 2px; }
+
+/* paper note taped to the top-right corner of the stamp */
+.note { position: absolute; left: 62%; top: -7%; width: 66%; padding: 5% 5% 4.5%; background: #fffefa; rotate: 2deg;
+  box-shadow: 0 .5cqw 1.4cqw rgba(60, 10, 20, .3); z-index: 3; }
+.noteInk { --p: -8; -webkit-mask: linear-gradient(90deg, #000 calc(var(--p) * 1%), transparent calc(var(--p) * 1% + 8%)); mask: linear-gradient(90deg, #000 calc(var(--p) * 1%), transparent calc(var(--p) * 1% + 8%)); }
+.noteInk img { width: 100%; display: block; }
+@media (max-aspect-ratio: 1/1) { .note { left: 46%; top: -9%; width: 64%; } }

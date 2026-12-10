@@ -1,17 +1,15 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { Courier_Prime, Dancing_Script } from "@/lib/fonts";
+import { Courier_Prime } from "@/lib/fonts";
 import gsap from "gsap";
 import styles from "./Page6.module.css";
 
 const mono = Courier_Prime;
-const script = Dancing_Script;
 
 const TAG = "Notes from\na wanderer\nto a wanderer.";
 const BODY =
-  "The trail will tell you to hurry, or to quit. And sometimes it is hard to keep going, with all the mud, the fog and the doubt. But you are stronger than you think. It is never too late to take the next step, and I will walk it with you.";
-const FOOT = "ISSUE DECEMBER 2026";
+  "Xin lỗi em bé vì first trip đầu tiên của hai đứa làm em bé hơi mệt, mí cả là thành quả cũng không được như mong đợi cho lắm. Nhưng mà ít nhiều thì anh cũng mong em bé có kỷ niệm gì đấy cùng anh, vì sự cố gắng của em bé, vì một số moment hay hay, vì túi đồ tẩy trang thất lạc ở đấy, vì cốc trà gừng nóng, vì cơn trúng gió gần đỉnh núi, vì đống bùn lầy đến nửa chân, vì cái lạnh 1 độ trên đỉnh Lùng Cúng anh được ôm em ngủ ngon thật là ngon.";
 
 // small pinned prints: position (% of stage), rotation, size, photo
 const PINS = [
@@ -76,7 +74,8 @@ export default function Page6({ shown, active, onBack, onNext }: Props) {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img data-part="mainimg" src="/assets/p6-main.jpg" alt="A girl in a plaid headscarf resting her head, eyes closed, in a dark forest" />
           </div>
-          <h2 data-part="title" className={`${script.className} ${styles.title}`}>Lùng Cúng 11/2026</h2>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img data-part="title" className={styles.title} src="/assets/title-lung-cung.png" alt="Lùng Cúng 11/26" />
           {PINS.map((p) => (
             <figure key={p.k} data-pin className={styles.pin} style={{ left: `${p.l}%`, top: `${p.t}%`, width: `${p.w}%`, rotate: `${p.r}deg` }}>
               {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -89,7 +88,6 @@ export default function Page6({ shown, active, onBack, onNext }: Props) {
         <p className={styles.body} aria-label={BODY}>
           {[...BODY].map((c, i) => <span key={i} data-char aria-hidden="true">{c}</span>)}
         </p>
-        <p className={styles.foot}>{FOOT}</p>
       </article>
       <button data-part="back" className={styles.back} type="button" onClick={onBack}>◂ back</button>
       <button data-part="next" className={styles.next} type="button" onClick={onNext}>next ▸</button>
